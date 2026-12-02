@@ -47,6 +47,11 @@ form.search{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 6px}
 .basegrey{filter:grayscale(1) contrast(.9) brightness(1.04)}
 :root[data-theme=dark] .basegrey{filter:grayscale(1) invert(1) brightness(.85) contrast(.9)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .basegrey{filter:grayscale(1) invert(1) brightness(.85) contrast(.9)}}
+.chead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}.chead h2{margin:0}
+.seg2{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px}
+.seg2 button{border:0;background:none;color:var(--ink);min-height:38px;padding:0 14px;border-radius:999px;font-weight:600}
+.seg2 button[aria-pressed=true]{background:var(--sky1);color:#fff}
+#figwrap{min-height:320px}
 .qwrap{position:relative;flex:1 1 220px}
 #sugg{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:20;list-style:none;margin:0;padding:6px;background:#fff;color:#0f172a;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.25);max-height:340px;overflow-y:auto}
 #sugg li{display:flex;flex-direction:column;justify-content:center;min-height:46px;padding:6px 12px;border-radius:8px;cursor:pointer}
@@ -278,20 +283,18 @@ tr.mine td{background:var(--soft);font-weight:600}
     <div class="days" id="days"></div>
   </div></section>
 
-  <section class="band" style="padding-top:0"><div class="wrap grid2">
-    <div>
-      <h2 id="dayTitle">Day breakdown</h2>
-      <div class="summary" id="summary"></div>
-      <div class="scroll"><table id="table"></table></div>
-      <p class="muted" style="font-size:13px">When 5 or more sources report, the single highest and lowest values are dropped before averaging, so one outlier model can't skew the result.</p>
-    </div>
-    <div>
-      <h2>Next 48 hours</h2>
-      <div class="fig" id="figwrap"><svg id="chart" role="img" aria-label="Hourly temperature consensus with model range"></svg><div class="readout" id="readout" hidden></div></div>
-      <h2 style="font-size:18px;margin:18px 0 8px">Tailwind direction, every 3 hours</h2>
-      <div class="wstrip" id="wstrip"></div>
-      <div class="legend"><span><i style="background:var(--warm)"></i>Consensus temp</span><span><i style="background:rgba(255,106,61,.2)"></i>Range across sources</span><span><i style="background:var(--cool)"></i>Chance of precip</span></div>
-    </div>
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <h2 id="dayTitle">Day breakdown</h2>
+    <div class="summary" id="summary"></div>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <div class="chead"><h2 id="chartTitle">Temperature, next 7 days</h2>
+      <div class="seg2" role="group" aria-label="Chart range"><button type="button" id="c7" aria-pressed="true">7 days</button><button type="button" id="c48" aria-pressed="false">48 hours</button></div></div>
+    <div class="fig" id="figwrap"><svg id="chart" role="img" aria-label="Hourly temperature consensus with model range"></svg><div class="readout" id="readout" hidden></div></div>
+    <div class="legend"><span><i style="background:var(--warm)"></i>Consensus temp</span><span><i style="background:rgba(255,106,61,.2)"></i>Range across sources</span><span><i style="background:var(--cool)"></i>Chance of precip</span></div>
+    <h2 style="font-size:18px;margin:22px 0 8px">Tailwind direction, every 3 hours</h2>
+    <div class="wstrip" id="wstrip"></div>
   </div></section>
 
   <section class="band" id="rainSec" hidden style="padding-top:0"><div class="wrap">
@@ -315,6 +318,13 @@ tr.mine td{background:var(--soft);font-weight:600}
     <h2 style="font-size:18px;margin:22px 0 8px">16-day temperature trend</h2>
     <div class="fig" id="trendwrap" style="min-height:280px"><svg id="trend" role="img" aria-label="16-day temperature trend with likely ranges"></svg></div>
     <div class="legend"><span><i style="background:var(--warm)"></i>Consensus high</span><span><i style="background:var(--cool)"></i>Consensus low</span><span><i style="background:rgba(255,106,61,.25)"></i>Likely range</span></div>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <h2 id="tblTitle">Every source, day by day</h2>
+    <p class="muted" style="font-size:14px;margin-top:-6px">Tap a day in the 7-day forecast to switch which day this table shows.</p>
+    <div class="scroll"><table id="table"></table></div>
+    <p class="muted" style="font-size:13px">When 5 or more sources report, the single highest and lowest values are dropped before averaging, so one outlier model can't skew the result.</p>
   </div></section>
 
   <section class="band" style="background:var(--soft)"><div class="wrap grid2">
@@ -588,7 +598,8 @@ function render(){
   if(!S.sel||!dates.includes(S.sel))S.sel=dates[0];
   const nowKey=localIso(Date.now()).slice(0,13);
   const base=Date.parse(nowKey.slice(0,10)+'T'+nowKey.slice(11,13)+':00:00Z')-S.off*1000;
-  S.hours=Array.from({length:48},(_,i)=>hourCons(localIso(base+i*3600e3).slice(0,13)));
+  S.hours7=Array.from({length:168},(_,i)=>hourCons(localIso(base+i*3600e3).slice(0,13)));
+  S.hours=S.hours7.slice(0,48);
   const cur=S.hours[0],td=S.days[0]||{};
   const oms=S.sources.filter(s=>s.ok&&s.cur);
   const feels=blend(oms.map(s=>({v:s.cur.apparent_temperature,w:wt(s)}))),rh=blend(oms.map(s=>({v:s.cur.relative_humidity_2m,w:wt(s)})));
@@ -628,6 +639,7 @@ function renderDay(){
   const d=S.days.find(x=>x.date===S.sel);if(!d)return;
   const dt=new Date(d.date+'T12:00:00');
   $('#dayTitle').innerHTML=`${dt.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})} ${agreement(d.hi)}`;
+  $('#tblTitle').textContent=`Every source for ${dt.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})}`;
   const st=(k,v,s)=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   $('#summary').innerHTML=
     st('High',fT(d.hi&&d.hi.v),d.hi?`range ${fT(d.hi.min)}–${fT(d.hi.max)}`:'')+
@@ -704,7 +716,7 @@ function renderSources(){
 const fig=$('#figwrap'),svg=$('#chart'),ro_=$('#readout');
 function drawChart(){
   const W=svg.clientWidth,H=svg.clientHeight;if(!W||!S.hours.length)return;
-  const hs=S.hours,n=hs.length,pl=36,pr=10,pt=14,pb=26,ph=Math.round(H*.2),tH=H-pt-pb-ph-14;
+  const wk=S.range!=='48',hs=wk?(S.hours7||[]).filter((h,i)=>i<48||h.t):S.hours,n=hs.length,pl=36,pr=10,pt=14,pb=26,ph=Math.round(H*.2),tH=H-pt-pb-ph-14;
   const vals=hs.filter(h=>h.t).flatMap(h=>[T(h.t.min),T(h.t.max)]);if(vals.length<2){svg.innerHTML='';return}
   const lo=Math.floor(Math.min(...vals)-1),hi=Math.ceil(Math.max(...vals)+1);
   const x=i=>pl+i*(W-pl-pr)/(n-1),y=v=>pt+(hi-v)/(hi-lo)*tH,yb=H-pb;
@@ -713,14 +725,19 @@ function drawChart(){
   const line=pts.map(([i,t])=>`${x(i).toFixed(1)},${y(T(t.v)).toFixed(1)}`).join(' ');
   let g='';
   for(let k=0;k<=3;k++){const v=lo+(hi-lo)*k/3,yy=y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${pl-6}" y="${yy+4}" text-anchor="end">${Math.round(v)}°</text>`}
-  const bw=Math.max(2,(W-pl-pr)/n-2);
+  const bw=wk?Math.max(1,(W-pl-pr)/n*.9):Math.max(2,(W-pl-pr)/n-2);
   hs.forEach((h,i)=>{if(h.chance)g+=`<rect x="${x(i)-bw/2}" y="${yb-h.chance*ph}" width="${bw}" height="${h.chance*ph}" rx="1.5" fill="var(--cool)" opacity=".75"/>`});
   g+=`<line x1="${pl}" x2="${W-pr}" y1="${yb}" y2="${yb}" stroke="var(--line)"/>`;
-  const step=W<520?12:6;
-  hs.forEach((h,i)=>{const hr=+h.key.slice(11,13);if(hr%step)return;
+  const step=wk?24:W<520?12:6;
+  hs.forEach((h,i)=>{const hr=+h.key.slice(11,13);
+    if(wk&&hr===12&&i>2&&i<n-3)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${new Date(h.key.slice(0,10)+'T12:00:00').toLocaleDateString([],{weekday:'short'})}</text>`;
+    if(hr%step)return;
     const lab=hr===0?new Date(h.key.slice(0,10)+'T12:00:00').toLocaleDateString([],{weekday:'short'}):(hr%12||12)+(hr<12?'a':'p');
-    g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${lab}</text>`;
+    if(!wk)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${lab}</text>`;
     if(hr===0)g+=`<line x1="${x(i)}" x2="${x(i)}" y1="${pt}" y2="${yb}" stroke="var(--line)" stroke-dasharray="3 3"/>`});
+  if(wk&&W>=380)(S.days||[]).forEach(d=>{const hiI=hs.reduce((b,h,i)=>h.t&&h.key.startsWith(d.date)&&(b<0||h.t.v>hs[b].t.v)?i:b,-1),loI=hs.reduce((b,h,i)=>h.t&&h.key.startsWith(d.date)&&(b<0||h.t.v<hs[b].t.v)?i:b,-1);
+    if(hiI>0&&hiI<n-1)g+=`<text x="${x(hiI)}" y="${y(T(hs[hiI].t.max))-6}" text-anchor="middle" style="fill:var(--warm);font-weight:700">${fT(hs[hiI].t.v)}</text>`;
+    if(loI>0&&loI<n-1)g+=`<text x="${x(loI)}" y="${y(T(hs[loI].t.min))+15}" text-anchor="middle" style="fill:var(--cool);font-weight:700">${fT(hs[loI].t.v)}</text>`});
   svg.innerHTML=g+`<polygon points="${band}" fill="rgba(255,106,61,.18)"/><polyline points="${line}" fill="none" stroke="var(--warm)" stroke-width="3" stroke-linejoin="round"/><line id="cur" y1="${pt}" y2="${yb}" stroke="var(--mut)" visibility="hidden"/>`;
   svg.onpointermove=e=>{const r=svg.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left-pl)/((W-pl-pr)/(n-1)))));const h=hs[i];if(!h.t)return;
     const c=svg.querySelector('#cur');c.setAttribute('x1',x(i));c.setAttribute('x2',x(i));c.setAttribute('visibility','visible');
@@ -729,6 +746,10 @@ function drawChart(){
   svg.onpointerleave=()=>{ro_.hidden=true;const c=svg.querySelector('#cur');if(c)c.setAttribute('visibility','hidden')};
 }
 const chartObs=new ResizeObserver(drawChart);chartObs.observe(fig);
+function setRange(r){S.range=r;save('range',r);$('#c7').setAttribute('aria-pressed',r!=='48');$('#c48').setAttribute('aria-pressed',r==='48');
+  $('#chartTitle').textContent=r==='48'?'Temperature, next 48 hours':'Temperature, next 7 days';ro_.hidden=true;drawChart()}
+$('#c7').onclick=()=>setRange('7');$('#c48').onclick=()=>setRange('48');
+setRange(load('range')==='48'?'48':'7');
 
 async function loadLoc(loc){
   S.loc=loc;save('loc',loc);$('#results').innerHTML='';
