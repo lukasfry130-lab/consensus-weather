@@ -223,6 +223,7 @@ tr.mine td{background:var(--soft);font-weight:600}
       <button class="btn solid" type="submit">Search</button>
       <button class="btn" type="button" id="geo">Use my location</button>
       <button class="btn" type="button" id="refresh" hidden>Refresh</button>
+      <button class="btn" type="button" id="fryCopy" hidden title="Copies this forecast so the FRY Racing site can use it">Copy for FRY Racing</button>
     </form>
     <div class="results fc" id="results"></div>
     <div class="recent fc" id="recent"></div>
@@ -632,7 +633,7 @@ function render(){
     const calm=!h.wind||h.wind.v<3;
     return `<div class="wcell"><div class="muted">${t}</div>${h.dir&&!calm?arrow(toward(h.dir.v),30,'var(--sky1)'):'<div style="height:30px;line-height:30px">calm</div>'}<b>${h.dir&&!calm?compass(toward(h.dir.v)):'–'}</b><span class="muted">${fW(h.wind&&h.wind.v)}</span></div>`}).join('');
   renderDay();renderSources();drawChart();renderOutlook();
-  $('#main').hidden=false;$('#refresh').hidden=false;
+  $('#main').hidden=false;$('#refresh').hidden=false;$('#fryCopy').hidden=false;
 }
 
 function renderDay(){
@@ -870,6 +871,10 @@ $('#geo').addEventListener('click',()=>{
     ()=>{$('#status').textContent='Location was blocked. Search for a city or ZIP instead.'},{timeout:10000});
 });
 $('#refresh').addEventListener('click',()=>S.loc&&loadLoc(S.loc));
+// FRY Racing: copy the consensus forecast (same data as ?export=) as one line of text to paste into the FRY Racing site
+$('#fryCopy').addEventListener('click',async()=>{const b=$('#fryCopy'),txt='FRYWX1 '+JSON.stringify(exportJSON());
+  let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){try{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(_){}}
+  b.textContent=ok?'Copied ✓ now paste in FRY Racing':'Copy failed';setTimeout(()=>b.textContent='Copy for FRY Racing',2500)});
 $('#days').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;S.sel=b.dataset.d;
   document.querySelectorAll('.day').forEach(x=>x.setAttribute('aria-pressed',x===b));renderDay()});
 // ===================== Ride planner: weather along a GPX route =====================
