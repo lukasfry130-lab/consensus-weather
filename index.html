@@ -751,8 +751,16 @@ function setRange(r){S.range=r;save('range',r);$('#c7').setAttribute('aria-press
 $('#c7').onclick=()=>setRange('7');$('#c48').onclick=()=>setRange('48');
 setRange(load('range')==='48'?'48':'7');
 
+// ?export=lat,lon[&name=Place] → print the consensus as JSON (read by FRY Racing's daily sync); nothing is saved
+const EXPORT=(()=>{try{const q=new URLSearchParams(location.search),e=q.get('export');if(!e)return null;const[a,b]=e.split(',').map(Number);return isFinite(a)&&isFinite(b)?{lat:a,lon:b,label:q.get('name')||`${a}, ${b}`}:null}catch(e){return null}})();
+const r1=v=>v==null||!isFinite(v)?null:Math.round(v*10)/10;
+function exportJSON(){
+  const days=S.days.map(d=>({date:d.date,hi:r1(d.hi&&d.hi.v),lo:r1(d.lo&&d.lo.v),hiMin:r1(d.hi&&d.hi.min),hiMax:r1(d.hi&&d.hi.max),chance:r1(d.chance),mm:r1(d.p&&d.p.v),windKmh:r1(d.wind&&d.wind.v),windFrom:d.dir?Math.round(d.dir.v):null,cond:d.cond,sources:d.src.length}));
+  const hours=(S.hours7||[]).slice(0,72).filter(h=>h.t).map(h=>({t:h.key,temp:r1(h.t.v),chance:r1(h.chance),windKmh:r1(h.wind&&h.wind.v),windFrom:h.dir?Math.round(h.dir.v):null,steady:h.dir?r1(h.dir.R):null}));
+  return {v:1,place:S.loc.label,lat:S.loc.lat,lon:S.loc.lon,tz:S.tz,generated:new Date().toISOString(),units:{temp:'C',wind:'km/h',rain:'mm'},sourcesOk:S.sources.filter(s=>s.ok).length,days,hours};
+}
 async function loadLoc(loc){
-  S.loc=loc;save('loc',loc);$('#results').innerHTML='';
+  S.loc=loc;if(!EXPORT)save('loc',loc);$('#results').innerHTML='';
   $('#status').textContent=`Gathering forecasts for ${loc.label} from ${MODELS.length+2} sources…`;
   const jobs=[...MODELS.map(m=>om(m,loc.lat,loc.lon)),nws(loc.lat,loc.lon),metno(loc.lat,loc.lon)];
   const meta=[...MODELS,NWS,METNO];
@@ -765,6 +773,8 @@ async function loadLoc(loc){
   const mn=S.sources.find(s=>s.id==='metno'&&s.ok);if(mn)finishMetno(mn);
   const nw=S.sources.find(s=>s.id==='nws'&&s.ok);
   if(loc.gps&&nw&&nw.place){loc.label=`${nw.place.city}, ${nw.place.state}`;save('loc',loc)}
+  if(EXPORT){S.ens=[];render();const pre=document.getElementById('export')||document.body.appendChild(Object.assign(document.createElement('pre'),{id:'export'}));
+    pre.style.cssText='white-space:pre-wrap;word-break:break-all;font:12px monospace;padding:16px';pre.textContent=JSON.stringify(exportJSON());document.title='export ready';return}
   addRecent(loc);
   S.ens=[];S.ensLoading=true;render();loadRainMap(loc);
   const er=await Promise.allSettled(ENS.map(m=>ens(m,loc.lat,loc.lon)));
@@ -1403,7 +1413,7 @@ function setW(w){S.weighted=w;save('weighted',w);$('#wS').setAttribute('aria-pre
 $('#uF').onclick=()=>setUnit('F');$('#uC').onclick=()=>setUnit('C');
 $('#wS').onclick=()=>setW(true);$('#wE').onclick=()=>setW(false);
 setUnit(S.unit);setW(S.weighted);renderRecent();setTab(location.hash==='#ride'?'ride':'forecast');
-const saved=load('loc');if(saved&&saved.lat!=null)loadLoc(saved);
+const saved=load('loc');if(EXPORT)loadLoc(EXPORT);else if(saved&&saved.lat!=null)loadLoc(saved);
 }
 </script>
 </body>
