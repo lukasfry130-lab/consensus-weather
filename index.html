@@ -3,32 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Consensus Weather</title>
+<title>Consensus Weather · FRY Racing</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a calm, exact forecaster's instrument — confident numbers, honest about disagreement.
    IDEA: a briefing sheet that lays every forecast model side by side and draws the consensus.
    PICTURE: big sky band with the consensus sky icon and temperature; a 48-hour band chart showing model spread.
-   COLOUR and TYPE: sky blue ground, warm coral for highs, cool cyan for lows; Archivo numerals, Inter text.
+   COLOUR and TYPE: FRY Racing red and yellow, warm coral for highs, cool cyan for lows; Space Grotesk headings, Inter text.
    LAYOUT: sky band → 7-day strip → day breakdown by source → hourly spread chart → sources & method. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d131d);--ink:light-dark(#0f172a,#e8eef7);--mut:light-dark(#5b6576,#9aa7ba);--line:light-dark(#e3e8ef,#243042);--card:light-dark(#ffffff,#131b28);--soft:light-dark(#f1f5fb,#172133);--warm:#ff6a3d;--cool:#22a3d8;--sky1:light-dark(#e0312b,#b3221d);--sky2:light-dark(#a8121b,#5e0c10);--cloud:light-dark(#c3cfe0,#5d6b80)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#000000,#f2f2f2);--mut:light-dark(#595959,#a3a3a3);--line:light-dark(#d9d9d9,#333333);--card:light-dark(#ffffff,#1b1b1b);--soft:light-dark(#f4f4f4,#262626);--warm:#ff6a3d;--cool:#22a3d8;--sky1:light-dark(#d71920,#b01218);--sky2:light-dark(#7b1e2e,#4a0b0f);--cloud:light-dark(#c3cfe0,#5d6b80);--fry-red:light-dark(#d71920,#ff5a5f);--fry-yel:light-dark(#ffc800,#ffd23f);--fry-edge:light-dark(#4a0b0f,transparent);--title:light-dark(#b01218,#e59aa8)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-h1,h2,.num{font-family:Archivo,Inter,sans-serif}
-h2{font-size:24px;line-height:1.15;margin:0 0 14px;text-wrap:balance}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif}
+h2{font-size:24px;line-height:1.15;margin:0 0 14px;text-wrap:balance;color:var(--title)}
 button,input{font:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid #ffc83d;outline-offset:2px}
 .sky{background:linear-gradient(160deg,var(--sky1),var(--sky2));color:#fff;--cloud:#f3f7fd}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.brand{font:800 20px/1 Archivo,sans-serif;letter-spacing:-.01em}
+.brand{font:700 26px/1.05 "Space Grotesk",sans-serif;letter-spacing:.02em;text-transform:uppercase}.brand .y{color:#ffc800}
 .seg{display:inline-flex;background:rgba(255,255,255,.16);border-radius:999px;padding:3px}
 .seg button{border:0;background:none;color:#fff;min-height:38px;padding:0 14px;border-radius:999px;font-weight:600}
-.seg button[aria-pressed=true]{background:#fff;color:#b3161d}
+.seg button[aria-pressed=true]{background:#ffc800;color:#000}
 form.search{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 6px}
 #rainSec h2 small{font:500 15px Inter,sans-serif;color:var(--mut)}
 #rainMap{height:clamp(320px,60vh,500px);border-radius:16px;overflow:hidden;background:var(--soft);border:1px solid var(--line);z-index:0}
@@ -52,6 +52,15 @@ form.search{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 6px}
 .seg2 button{border:0;background:none;color:var(--ink);min-height:38px;padding:0 14px;border-radius:999px;font-weight:600}
 .seg2 button[aria-pressed=true]{background:var(--sky1);color:#fff}
 #figwrap{min-height:320px}
+.frybar{border-bottom:1px solid var(--line);padding:14px max(5vw,16px);background:var(--bg)}
+.frybar .in{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap}
+.frylogo{font:700 26px/1 "Space Grotesk",sans-serif;letter-spacing:.04em;text-transform:uppercase;text-decoration:none}
+.frylogo span{-webkit-text-stroke:1px var(--fry-edge);paint-order:stroke fill}.frylogo .r{color:var(--fry-red)}.frylogo .y{color:var(--fry-yel)}
+.frybar .by{font-size:12px;margin-top:5px;color:var(--ink)}
+.frynav{font:600 15px "Space Grotesk",sans-serif;color:var(--ink);text-decoration:none;padding:8px}
+.frynav:hover,.frynav:focus-visible{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.sitefoot{border-top:1px solid var(--line);padding:18px max(5vw,16px) 24px;font-size:13px;color:var(--mut)}
+.sitefoot .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px}
 .qwrap{position:relative;flex:1 1 220px}
 #sugg{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:20;list-style:none;margin:0;padding:6px;background:#fff;color:#0f172a;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.25);max-height:340px;overflow-y:auto}
 #sugg li{display:flex;flex-direction:column;justify-content:center;min-height:46px;padding:6px 12px;border-radius:8px;cursor:pointer}
@@ -60,7 +69,7 @@ form.search{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 6px}
 #sugg li.rec span{color:#b3161d}
 form.search input{width:100%;min-height:46px;border:0;border-radius:12px;padding:0 14px;font-size:16px;color:#0f172a;background:#fff}
 .btn{min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;padding:0 16px;font-weight:600}
-.btn.solid{background:#fff;color:#b3161d;border-color:#fff}
+.btn.solid{background:#ffc800;color:#000;border-color:#ffc800}
 .results{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .results button{min-height:40px;border:0;border-radius:10px;background:#fff;color:#0f172a;padding:0 12px;text-align:left}
 .recent{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
@@ -75,11 +84,11 @@ form.search input{width:100%;min-height:46px;border:0;border-radius:12px;padding
 .place{font-size:17px;opacity:.95;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .ltime{font-size:14px;font-weight:600;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ltime:empty{display:none}
-.now{font:800 clamp(72px,14vw,148px)/1 Archivo,sans-serif;letter-spacing:-.04em;margin:6px 0}
+.now{font:800 clamp(72px,14vw,148px)/1 "Space Grotesk",sans-serif;letter-spacing:-.04em;margin:6px 0}
 .cond{font-size:20px;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .chip{background:rgba(255,255,255,.14);border-radius:10px;padding:8px 12px;font-size:14px;white-space:nowrap}
-.chip b{font-family:Archivo,sans-serif;font-size:16px}
+.chip b{font-family:"Space Grotesk",sans-serif;font-size:16px}
 .bigicon{width:100%;max-width:320px;justify-self:center;aspect-ratio:11/10}
 .bigicon svg{width:100%;height:100%}
 .status{font-size:14px;opacity:.9;margin-top:14px;min-height:22px}
@@ -88,14 +97,14 @@ form.search input{width:100%;min-height:46px;border:0;border-radius:12px;padding
 .day[aria-pressed=true]{border-color:var(--sky1);box-shadow:0 0 0 2px var(--sky1) inset}
 .day .dn{font-weight:600}.day .dd{font-size:13px;color:var(--mut)}
 .day svg{width:56px;height:51px;display:block;margin:6px 0}
-.hl{font-family:Archivo,sans-serif;font-size:20px;white-space:nowrap}.hl .h{color:var(--warm)}.hl .l{color:var(--cool);margin-left:6px}
+.hl{font-family:"Space Grotesk",sans-serif;font-size:20px;white-space:nowrap}.hl .h{color:var(--warm)}.hl .l{color:var(--cool);margin-left:6px}
 .rain{font-size:13px;color:var(--mut);white-space:nowrap}
 .rng{height:6px;border-radius:3px;background:var(--soft);position:relative;margin-top:8px}
 .rng i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,var(--cool),var(--warm))}
 .grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
 .summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .stat{background:var(--soft);border-radius:12px;padding:10px 12px}
-.stat .k{font-size:13px;color:var(--mut)}.stat .v{font:700 24px/1.2 Archivo,sans-serif;white-space:nowrap}
+.stat .k{font-size:13px;color:var(--mut)}.stat .v{font:700 24px/1.2 "Space Grotesk",sans-serif;white-space:nowrap}
 .stat .s{font-size:13px;color:var(--mut);white-space:nowrap}
 .agree{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
 .a-hi{background:#d8f3e3;color:#11643a}.a-mid{background:#fdf0c9;color:#7a5300}.a-lo{background:#fde0d8;color:#9a2a10}
@@ -112,7 +121,7 @@ td small{display:block;color:var(--mut);font-weight:400;font-size:12px}
 .day .wnd .arr{width:18px;height:18px}.day .wnd{font-size:13px}
 .wstrip{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
 .wcell{flex:none;scroll-snap-align:start;width:64px;display:grid;justify-items:center;gap:2px;font-size:13px;background:var(--soft);border-radius:10px;padding:8px 4px;white-space:nowrap}
-.wcell b{font-family:Archivo,sans-serif}
+.wcell b{font-family:"Space Grotesk",sans-serif}
 .ocard{border-style:dashed;background:var(--card)}.ocard .hl{opacity:.85}
 .lk{font-size:13px;color:var(--mut);white-space:nowrap;margin-top:2px}
 .ocard .agree{font-size:12px;padding:2px 8px}
@@ -131,7 +140,7 @@ td small{display:block;color:var(--mut);font-weight:400;font-size:12px}
 footer{font-size:13px;color:var(--mut)}
 .tabs{display:flex;gap:6px;margin-top:18px}
 .tabs button{border:0;background:rgba(255,255,255,.14);color:#fff;min-height:42px;padding:0 18px;border-radius:999px;font-weight:600}
-.tabs button[aria-selected=true]{background:#fff;color:#b3161d}
+.tabs button[aria-selected=true]{background:#ffc800;color:#000}
 body[data-tab=ride] .fc{display:none!important}
 body:not([data-tab=ride]) .rd{display:none!important}
 .rgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:20px;align-items:start}
@@ -171,7 +180,7 @@ body:not([data-tab=ride]) .rd{display:none!important}
 .wear{background:var(--soft);border-radius:16px;padding:16px 18px}
 .wear h2{margin-bottom:6px}.wear h3{font-size:15px;margin:14px 0 0}
 .wear ul{margin:6px 0 0;padding-left:20px}.wear li{margin:5px 0}
-.wear .big{font:800 44px/1 Archivo,sans-serif;margin:4px 0}
+.wear .big{font:800 44px/1 "Space Grotesk",sans-serif;margin:4px 0}
 .sk svg{width:34px;height:32px;vertical-align:middle}
 .alt button,.linkbtn{min-height:38px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font-weight:600}
 tr.mine td{background:var(--soft);font-weight:600}
@@ -184,10 +193,14 @@ tr.mine td{background:var(--soft);font-weight:600}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
+<div class="frybar"><div class="in">
+  <div><a class="frylogo" href="https://claude.ai/artifact/2TDvUeFseotW5BRRk2rFY9" aria-label="FRY Racing home"><span class="r">FRY</span> <span class="y">RACING</span></a><div class="by">Powered by Milk and Cookies</div></div>
+  <a class="frynav" href="https://claude.ai/artifact/2TDvUeFseotW5BRRk2rFY9">← Back to FRY Racing</a>
+</div></div>
 <header class="band sky">
   <div class="wrap">
     <div class="top">
-      <div class="brand">Consensus Weather</div>
+      <h1 class="brand" style="margin:0">Consensus <span class="y">Weather</span></h1>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <div class="seg" role="group" aria-label="Units"><button id="uF" aria-pressed="true">°F</button><button id="uC" aria-pressed="false">°C</button></div>
         <div class="seg" role="group" aria-label="Averaging"><button id="wS" aria-pressed="true" title="Weight sources by track record">Skill-weighted</button><button id="wE" aria-pressed="false">Equal</button></div>
@@ -344,7 +357,7 @@ tr.mine td{background:var(--soft);font-weight:600}
   </div></section>
 </main>
 
-<footer class="band"><div class="wrap">Model data from Open-Meteo (ECMWF, NOAA GFS, NBM, HRRR, RRFS and AI-GFS, Google GraphCast, DWD, UK Met Office, Environment Canada, Météo-France, JMA), api.weather.gov (US NWS) and api.met.no (MET Norway). Geocoding by Open-Meteo.</div></footer>
+<footer class="sitefoot"><div class="in"><span>Model data from Open-Meteo (ECMWF, NOAA GFS, NBM, HRRR, RRFS and AI-GFS, Google GraphCast, DWD, UK Met Office, Environment Canada, Météo-France, JMA), api.weather.gov (US NWS) and api.met.no (MET Norway). Geocoding by Open-Meteo.</span><span>Property of Lukas Fry and Fry Racing NA</span></div></footer>
 
 <script>
 {
